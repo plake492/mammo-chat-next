@@ -13,3 +13,150 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ============================================================================
+// API KEY AUTHENTICATION
+// ============================================================================
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  name        String
+  keyHash     String   @unique // bcrypt hash of the API key
+  scopes      String[] // e.g., ["chat:read", "chat:write", "trials:read"]
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  auditLogs   AuditLog[]
+
+  @@index([keyHash])
+  @@map("api_keys")
+}
+
+// ============================================================================
+// PSEUDONYMIZATION & IDENTITY MAPPING
+// ============================================================================
+
+model IdentityMapping {
+  id                String   @id @default(cuid())
+  pseudonym         String   @unique // HMAC-SHA256 hash, format: p_{32-hex}
+  encryptedPatientId String  // AES-256-GCM encrypted real patient ID
+  iv                String   // Initialization vector for AES-GCM
+  authTag           String   // Authentication tag for AES-GCM
+  createdAt         DateTime @default(now())
+
+  @@index([pseudonym])
+  @@map("identity_mappings")
+}
+
+// ============================================================================
+// CLINICAL TRIALS
+// ============================================================================
+
+model ClinicalTrial {
+  id                String   @id @default(cuid())
+  nctId             String   @unique // e.g., NCT06637306
+  briefTitle        String
+  officialTitle     String?
+  overallStatus     String   // RECRUITING, COMPLETED, etc.
+  phase             String[] // EARLY_PHASE1, PHASE1, PHASE2, etc.
+  studyType         String   // INTERVENTIONAL, OBSERVATIONAL
+
+  // Description
+  briefSummary      String?  @db.Text
+  detailedDescription String? @db.Text
+
+  // Conditions and Keywords
+  conditions        String[]
+  keywords          String[]
+
+  // Enrollment
+  enrollmentCount   Int?
+  enrollmentType    String?  // ESTIMATED, ACTUAL
+
+  // Dates
+  startDate         DateTime?
+  completionDate    DateTime?
+  primaryCompletionDate DateTime?
+  lastUpdatePosted  DateTime?
+  studyFirstPosted  DateTime?
+
+  // Eligibility
+  eligibilityCriteria String? @db.Text
+  sex               String?  // ALL, MALE, FEMALE
+  minimumAge        String?
+  maximumAge        String?
+  healthyVolunteers Boolean  @default(false)
+
+  // Locations
+  locations         Json?    // Array of location objects
+
+  // Arms and Interventions
+  armGroups         Json?    // Array of arm group objects
+  interventions     Json?    // Array of intervention objects
+
+  // Outcomes
+  primaryOutcomes   Json?    // Array of primary outcome objects
+  secondaryOutcomes Json?    // Array of secondary outcome objects
+
+  // Organization
+  organization      String?
+  leadSponsor       String?
+  responsibleParty  Json?
+
+  // Full raw data from API
+  rawData           Json     // Complete JSON response from ClinicalTrials.gov
+
+  // Metadata
+  ingestedAt        DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relevance scoring (for future ML ranking)
+  relevanceScore    Float?
+
+  @@index([nctId])
+  @@index([overallStatus])
+  @@index([startDate])
+  @@index([updatedAt])
+  @@map("clinical_trials")
+}
+
+model IngestionLog {
+  id              String   @id @default(cuid())
+  status          String   // SUCCESS, FAILURE, PARTIAL
+  trialsProcessed Int      @default(0)
+  trialsNew       Int      @default(0)
+  trialsUpdated   Int      @default(0)
+  errorMessage    String?  @db.Text
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+
+  @@index([startedAt])
+  @@map("ingestion_logs")
+}
+
+// ============================================================================
+// AUDIT LOGGING (HIPAA Compliance)
+// ============================================================================
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String   // e.g., "identity:resolve", "chat:read"
+  resource    String?  // e.g., pseudonym, trial ID
+  apiKeyId    String
+  ipAddress   String?
+  userAgent   String?
+  success     Boolean
+  errorMessage String? @db.Text
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  apiKey      ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([apiKeyId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
