@@ -7,6 +7,7 @@
 Mammo.Chat is an API-first platform that provides breast cancer patients with AI-guided navigation through screening, diagnosis, and treatment options, sourced from trusted medical resources.
 
 **Key Features:**
+
 - 🔐 API key authentication with scope-based permissions
 - 🔒 Cryptographic pseudonymization for patient privacy (HIPAA compliant)
 - 🤖 AI-powered chat with context awareness
@@ -23,6 +24,7 @@ Mammo.Chat is an API-first platform that provides breast cancer patients with AI
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js 18+
 - PostgreSQL 15+ (or Railway account)
 - MongoDB 7+ (or MongoDB Atlas account)
@@ -105,6 +107,7 @@ npm run type-check       # Check TypeScript errors
 ## 🏥 HIPAA Compliance
 
 This system implements:
+
 - ✅ Encryption at rest and in transit
 - ✅ Pseudonymization of all patient data
 - ✅ Comprehensive audit logging

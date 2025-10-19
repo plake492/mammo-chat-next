@@ -11,22 +11,26 @@ Mammo.Chat handles Protected Health Information (PHI) and must comply with HIPAA
 ### Technical Safeguards
 
 ✅ **Encryption at Rest**
+
 - PostgreSQL: Database-level encryption
 - MongoDB: Cluster encryption enabled
 - Patient IDs: AES-256-GCM encrypted before storage
 
 ✅ **Encryption in Transit**
+
 - TLS 1.3 for all API connections
 - HTTPS enforced in production
 - No unencrypted data transmission
 
 ✅ **Access Control**
+
 - API key authentication (bcrypt hashed)
 - Scope-based authorization
 - Rate limiting per API key
 - Automatic session timeout (15 min inactivity)
 
 ✅ **Audit Logging**
+
 - All PHI access logged
 - Immutable audit trail
 - IP address and API key tracking
@@ -39,6 +43,7 @@ Mammo.Chat handles Protected Health Information (PHI) and must comply with HIPAA
 ### How It Works
 
 **Patient ID → Pseudonym:**
+
 ```
 Real ID: "MRN-12345"
    ↓ HMAC-SHA256 with SECRET_KEY
@@ -46,6 +51,7 @@ Pseudonym: "p_a1b2c3d4e5f6789012345678901234"
 ```
 
 **Storage:**
+
 - Pseudonym stored in MongoDB (chat history)
 - Real ID encrypted (AES-256-GCM) and stored in PostgreSQL
 - Mapping requires `identity:resolve` scope to access
@@ -74,6 +80,7 @@ $2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
 ### Best Practices
 
 ✅ **DO:**
+
 - Generate separate keys for each integration
 - Use different keys for dev/staging/prod
 - Rotate keys quarterly
@@ -81,6 +88,7 @@ $2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
 - Store keys in secure vault (not code)
 
 ❌ **DON'T:**
+
 - Commit keys to version control
 - Share keys between environments
 - Use keys in client-side code
@@ -90,11 +98,13 @@ $2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
 ### Scope Assignment
 
 **Principle of Least Privilege:**
+
 - Only grant necessary scopes
 - Use specific scopes, not wildcards
 - Regularly audit scope usage
 
 **Example:**
+
 ```bash
 # ❌ Bad: Too permissive
 scopes: ["admin:*"]
@@ -110,6 +120,7 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 ### PostgreSQL (Metadata)
 
 ✅ **Can Store:**
+
 - Encrypted patient IDs
 - Pseudonyms
 - API keys (hashed)
@@ -117,6 +128,7 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 - System configuration
 
 ❌ **Cannot Store:**
+
 - Real patient IDs (must be encrypted)
 - Plaintext API keys
 - Unencrypted PHI
@@ -124,11 +136,13 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 ### MongoDB (Chat History)
 
 ✅ **Can Store:**
+
 - Pseudonyms only
 - Chat messages (de-identified)
 - Session data (no PII)
 
 ❌ **Cannot Store:**
+
 - Real patient IDs
 - Names, addresses, phone numbers
 - Medical record numbers
@@ -141,10 +155,11 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 ### If API Key Compromised
 
 1. **Immediate Actions:**
+
    ```bash
    # Revoke the key
    npm run revoke-key <KEY_ID>
-   
+
    # Review audit logs
    npm run audit-logs --key-id <KEY_ID>
    ```
@@ -167,7 +182,6 @@ scopes: ["chat:read", "chat:write", "trials:read"]
    - Rotate SECRET_KEY immediately
    - Regenerate all pseudonyms
    - Audit all identity resolutions
-   
 2. **Investigation:**
    - How was key exposed?
    - Was any PHI accessed?
@@ -220,6 +234,7 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 **DO NOT** create public GitHub issues for security vulnerabilities.
 
 **Instead:**
+
 1. Email: security@mammochat.com
 2. Include: Description, steps to reproduce, impact
 3. Allow 48 hours for initial response
@@ -230,11 +245,13 @@ scopes: ["chat:read", "chat:write", "trials:read"]
 ## Compliance Certifications
 
 ### Current Status
+
 - [ ] HIPAA Risk Assessment (In Progress)
 - [ ] Penetration Testing (Scheduled)
 - [ ] SOC 2 Type II (Planned)
 
 ### Required BAAs
+
 - [x] AWS (Infrastructure)
 - [x] MongoDB Atlas (Database)
 - [ ] Auth0 (If used)

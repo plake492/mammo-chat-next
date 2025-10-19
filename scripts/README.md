@@ -5,6 +5,7 @@ Utility scripts for development and operations.
 ## Available Scripts
 
 ### `generate-api-key.ts`
+
 Generate new API keys.
 
 ```bash
@@ -18,6 +19,7 @@ npm run generate-key "Hospital XYZ" org_hospital_xyz
 ```
 
 **Output:**
+
 ```
 ✅ API Key Generated Successfully!
 
@@ -40,7 +42,7 @@ bashnpm run list-keys
 revoke-api-key.ts (TODO)
 Revoke an API key.
 bashnpm run revoke-key <key-id>
-````
+```
 
 ## Creating New Scripts
 

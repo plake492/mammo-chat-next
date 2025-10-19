@@ -6,8 +6,10 @@
  */
 
 import { prisma } from '@/lib/prisma';
+
 import { clinicalTrialsClient } from './client';
 import { TrialTransformer } from './transformer';
+
 import type { Study } from './types';
 
 export interface IngestionResult {
@@ -32,7 +34,7 @@ export class TrialIngestionService {
       trialsProcessed: 0,
       trialsNew: 0,
       trialsUpdated: 0,
-      errors: []
+      errors: [],
     };
 
     try {
@@ -41,7 +43,7 @@ export class TrialIngestionService {
         'RECRUITING',
         'NOT_YET_RECRUITING',
         'ENROLLING_BY_INVITATION',
-        'ACTIVE_NOT_RECRUITING'
+        'ACTIVE_NOT_RECRUITING',
       ];
 
       for (const status of statuses) {
@@ -50,7 +52,7 @@ export class TrialIngestionService {
         const generator = clinicalTrialsClient.fetchAllTrials({
           'query.cond': 'breast cancer',
           'filter.overallStatus': status,
-          pageSize: 100
+          pageSize: 100,
         });
 
         for await (const response of generator) {
@@ -62,7 +64,7 @@ export class TrialIngestionService {
 
           console.log(
             `Processed batch: ${batchResult.processed} trials ` +
-            `(${batchResult.new} new, ${batchResult.updated} updated)`
+              `(${batchResult.new} new, ${batchResult.updated} updated)`
           );
         }
       }
@@ -71,7 +73,6 @@ export class TrialIngestionService {
 
       await this.completeIngestionLog(logId, 'SUCCESS', result);
       return result;
-
     } catch (error) {
       console.error('Ingestion failed:', error);
       result.success = false;
@@ -95,7 +96,7 @@ export class TrialIngestionService {
       trialsProcessed: 0,
       trialsNew: 0,
       trialsUpdated: 0,
-      errors: []
+      errors: [],
     };
 
     try {
@@ -122,7 +123,6 @@ export class TrialIngestionService {
 
       await this.completeIngestionLog(logId, 'SUCCESS', result);
       return result;
-
     } catch (error) {
       console.error('Recent ingestion failed:', error);
       result.success = false;
@@ -146,7 +146,7 @@ export class TrialIngestionService {
       processed: 0,
       new: 0,
       updated: 0,
-      errors: [] as string[]
+      errors: [] as string[],
     };
 
     for (const study of studies) {
@@ -161,7 +161,7 @@ export class TrialIngestionService {
 
         // Check if trial already exists
         const existing = await prisma.clinicalTrial.findUnique({
-          where: { nctId: transformed.nctId }
+          where: { nctId: transformed.nctId },
         });
 
         // Upsert trial
@@ -169,12 +169,12 @@ export class TrialIngestionService {
           where: { nctId: transformed.nctId },
           create: {
             ...transformed,
-            relevanceScore
+            relevanceScore,
           },
           update: {
             ...transformed,
-            relevanceScore
-          }
+            relevanceScore,
+          },
         });
 
         result.processed++;
@@ -183,7 +183,6 @@ export class TrialIngestionService {
         } else {
           result.new++;
         }
-
       } catch (error) {
         const nctId = study.protocolSection.identificationModule.nctId;
         const errorMsg = `Failed to process trial ${nctId}: ${error instanceof Error ? error.message : String(error)}`;
@@ -204,8 +203,8 @@ export class TrialIngestionService {
         status: 'IN_PROGRESS',
         trialsProcessed: 0,
         trialsNew: 0,
-        trialsUpdated: 0
-      }
+        trialsUpdated: 0,
+      },
     });
 
     return log.id;
@@ -227,8 +226,8 @@ export class TrialIngestionService {
         trialsNew: result.trialsNew,
         trialsUpdated: result.trialsUpdated,
         errorMessage: result.errors.length > 0 ? result.errors.join('\n') : null,
-        completedAt: new Date()
-      }
+        completedAt: new Date(),
+      },
     });
   }
 
@@ -240,18 +239,18 @@ export class TrialIngestionService {
       prisma.clinicalTrial.count(),
       prisma.ingestionLog.findMany({
         take: 10,
-        orderBy: { startedAt: 'desc' }
+        orderBy: { startedAt: 'desc' },
       }),
       prisma.clinicalTrial.groupBy({
         by: ['overallStatus'],
-        _count: true
-      })
+        _count: true,
+      }),
     ]);
 
     return {
       totalTrials,
       recentLogs,
-      trialsByStatus
+      trialsByStatus,
     };
   }
 }

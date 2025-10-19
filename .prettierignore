@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+
+# Generated files
+src/generated/
+*.gen.ts
+*.generated.ts
+
+# Environment files
+.env
+.env.*
+
+# Git
+.git/
+.husky/_
+
+# Cache
+.turbo/
+.cache/
+.vercel/
+
+# Misc
+coverage/
+*.log
+.DS_Store

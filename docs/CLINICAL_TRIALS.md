@@ -59,16 +59,13 @@ Handles communication with ClinicalTrials.gov:
 import { clinicalTrialsClient } from '@/lib/clinicalTrials/client';
 
 // Fetch recruiting trials
-const response = await clinicalTrialsClient.fetchBreastCancerTrialsSince(
-  new Date('2025-01-01'),
-  ['RECRUITING', 'NOT_YET_RECRUITING']
-);
+const response = await clinicalTrialsClient.fetchBreastCancerTrialsSince(new Date('2025-01-01'), [
+  'RECRUITING',
+  'NOT_YET_RECRUITING',
+]);
 
 // Fetch by NCT IDs
-const trials = await clinicalTrialsClient.fetchTrialsByIds([
-  'NCT06637306',
-  'NCT07209436'
-]);
+const trials = await clinicalTrialsClient.fetchTrialsByIds(['NCT06637306', 'NCT07209436']);
 ```
 
 ### 2. Transformer (`src/lib/clinicalTrials/transformer.ts`)
@@ -122,15 +119,15 @@ GET /api/v1/trials
 
 **Query Parameters:**
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `q` | string | Search query (title, summary, conditions) |
-| `status` | string | Filter by status (RECRUITING, etc.) |
-| `phase` | string | Filter by phase (PHASE1, PHASE2, etc.) |
-| `minEnrollment` | number | Minimum enrollment count |
-| `minRelevance` | number | Minimum relevance score (0-1) |
-| `limit` | number | Results per page (default: 20, max: 100) |
-| `offset` | number | Pagination offset (default: 0) |
+| Parameter       | Type   | Description                               |
+| --------------- | ------ | ----------------------------------------- |
+| `q`             | string | Search query (title, summary, conditions) |
+| `status`        | string | Filter by status (RECRUITING, etc.)       |
+| `phase`         | string | Filter by phase (PHASE1, PHASE2, etc.)    |
+| `minEnrollment` | number | Minimum enrollment count                  |
+| `minRelevance`  | number | Minimum relevance score (0-1)             |
+| `limit`         | number | Results per page (default: 20, max: 100)  |
+| `offset`        | number | Pagination offset (default: 0)            |
 
 **Example:**
 
@@ -243,6 +240,7 @@ npm run ingest-trials -- --full
 ```
 
 This will:
+
 - Fetch ALL breast cancer trials from ClinicalTrials.gov
 - Filter by status: RECRUITING, NOT_YET_RECRUITING, ENROLLING_BY_INVITATION, ACTIVE_NOT_RECRUITING
 - Process in batches with rate limiting
@@ -356,6 +354,7 @@ curl "http://localhost:3000/api/v1/trials/stats" | jq '.data.recentIngestions'
 Navigate to: `https://github.com/<org>/<repo>/actions`
 
 Look for:
+
 - Green checkmarks (success)
 - Red X (failure - check logs)
 

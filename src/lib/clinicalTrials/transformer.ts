@@ -69,7 +69,9 @@ export class TrialTransformer {
       // Dates
       startDate: this.parseDate(protocolSection.statusModule.startDateStruct?.date),
       completionDate: this.parseDate(protocolSection.statusModule.completionDateStruct?.date),
-      primaryCompletionDate: this.parseDate(protocolSection.statusModule.primaryCompletionDateStruct?.date),
+      primaryCompletionDate: this.parseDate(
+        protocolSection.statusModule.primaryCompletionDateStruct?.date
+      ),
       lastUpdatePosted: this.parseDate(protocolSection.statusModule.lastUpdatePostDateStruct?.date),
       studyFirstPosted: this.parseDate(protocolSection.statusModule.studyFirstPostDateStruct?.date),
 
@@ -93,7 +95,7 @@ export class TrialTransformer {
       responsibleParty: protocolSection.sponsorCollaboratorsModule?.responsibleParty ?? null,
 
       // Store complete raw data for future reference
-      rawData: study as unknown as Prisma.JsonValue
+      rawData: study as unknown as Prisma.JsonValue,
     };
   }
 
@@ -148,7 +150,9 @@ export class TrialTransformer {
     const conditions = study.protocolSection.conditionsModule?.conditions ?? [];
     const keywords = study.protocolSection.conditionsModule?.keywords ?? [];
     const briefTitle = study.protocolSection.identificationModule.briefTitle.toLowerCase();
-    const briefSummary = (study.protocolSection.descriptionModule?.briefSummary ?? '').toLowerCase();
+    const briefSummary = (
+      study.protocolSection.descriptionModule?.briefSummary ?? ''
+    ).toLowerCase();
 
     const breastCancerTerms = [
       'breast cancer',
@@ -161,14 +165,14 @@ export class TrialTransformer {
       'her2 positive',
       'er positive',
       'pr positive',
-      'metastatic breast'
+      'metastatic breast',
     ];
 
     const allText = [
       ...conditions.map(c => c.toLowerCase()),
       ...keywords.map(k => k.toLowerCase()),
       briefTitle,
-      briefSummary
+      briefSummary,
     ].join(' ');
 
     return breastCancerTerms.some(term => allText.includes(term));

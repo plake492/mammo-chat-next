@@ -69,7 +69,6 @@ async function main() {
     console.log('='.repeat(60));
 
     process.exit(result.success ? 0 : 1);
-
   } catch (error) {
     console.error('');
     console.error('FATAL ERROR:');
@@ -78,4 +77,4 @@ async function main() {
   }
 }
 
-main();
+void main();

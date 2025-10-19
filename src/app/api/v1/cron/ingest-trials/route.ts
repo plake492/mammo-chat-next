@@ -9,7 +9,9 @@
  * Security: Protected by CRON_SECRET environment variable
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+
 import { trialIngestionService } from '@/lib/clinicalTrials/ingestion';
 
 export const maxDuration = 300; // 5 minutes (Vercel timeout)
@@ -23,18 +25,12 @@ export async function POST(request: NextRequest) {
 
     if (!cronSecret) {
       console.error('CRON_SECRET not configured');
-      return NextResponse.json(
-        { error: 'Cron not configured' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Cron not configured' }, { status: 500 });
     }
 
     if (authHeader !== `Bearer ${cronSecret}`) {
       console.error('Invalid cron authorization');
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Parse optional parameters
@@ -59,19 +55,18 @@ export async function POST(request: NextRequest) {
         trialsProcessed: result.trialsProcessed,
         trialsNew: result.trialsNew,
         trialsUpdated: result.trialsUpdated,
-        errorCount: result.errors.length
+        errorCount: result.errors.length,
       },
       errors: result.errors.length > 0 ? result.errors.slice(0, 10) : undefined, // Limit error output
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-
   } catch (error) {
     console.error('Cron ingestion error:', error);
     return NextResponse.json(
       {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       { status: 500 }
     );
@@ -86,17 +81,11 @@ export async function GET(request: NextRequest) {
     const cronSecret = process.env.CRON_SECRET;
 
     if (!cronSecret) {
-      return NextResponse.json(
-        { error: 'Cron not configured' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Cron not configured' }, { status: 500 });
     }
 
     if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Get query params
@@ -121,19 +110,18 @@ export async function GET(request: NextRequest) {
         trialsProcessed: result.trialsProcessed,
         trialsNew: result.trialsNew,
         trialsUpdated: result.trialsUpdated,
-        errorCount: result.errors.length
+        errorCount: result.errors.length,
       },
       errors: result.errors.length > 0 ? result.errors.slice(0, 10) : undefined,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-
   } catch (error) {
     console.error('Cron ingestion error:', error);
     return NextResponse.json(
       {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       },
       { status: 500 }
     );

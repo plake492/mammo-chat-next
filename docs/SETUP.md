@@ -3,12 +3,14 @@
 ## Prerequisites
 
 ### Required
+
 - Node.js 18+ ([Download](https://nodejs.org/))
 - Git ([Download](https://git-scm.com/))
 - PostgreSQL 15+ OR Railway account
 - MongoDB 7+ OR MongoDB Atlas account
 
 ### Recommended
+
 - VS Code with extensions:
   - Prisma
   - ESLint
@@ -90,6 +92,7 @@ NODE_ENV="development"
 ```
 
 **Important:** Generate a strong pseudonymization key:
+
 ```bash
 openssl rand -hex 32
 ```
@@ -124,6 +127,7 @@ npm run generate-key "Development Testing"
 **IMPORTANT:** Save the API key shown! It's only displayed once.
 
 Example output:
+
 ```
 ✅ API Key Generated Successfully!
 
@@ -162,6 +166,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 ```
 
 Expected success response:
+
 ```json
 {
   "message": "Authentication successful!",
@@ -179,6 +184,7 @@ Expected success response:
 ## Troubleshooting
 
 ### Database Connection Failed
+
 ```bash
 # Check PostgreSQL is running
 psql -U postgres -c "SELECT 1"
@@ -188,6 +194,7 @@ mongosh "YOUR_MONGODB_URI"
 ```
 
 ### Prisma Errors
+
 ```bash
 # Reset database (⚠️ deletes all data)
 npx prisma migrate reset
@@ -197,6 +204,7 @@ npx prisma generate
 ```
 
 ### Port Already in Use
+
 ```bash
 # Kill process on port 3000
 lsof -ti:3000 | xargs kill -9
@@ -206,6 +214,7 @@ PORT=3001 npm run dev
 ```
 
 ### API Key Not Working
+
 - Ensure format: `sk_live_...` or `sk_test_...`
 - Check it's not expired
 - Verify it's marked as active in database (Prisma Studio)

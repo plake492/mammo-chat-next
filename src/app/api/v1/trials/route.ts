@@ -14,7 +14,9 @@
  * - offset: Pagination offset (default: 0)
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -33,10 +35,7 @@ export async function GET(request: NextRequest) {
     const minRelevance = searchParams.get('minRelevance')
       ? parseFloat(searchParams.get('minRelevance')!)
       : undefined;
-    const limit = Math.min(
-      parseInt(searchParams.get('limit') || '20'),
-      100
-    );
+    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100);
     const offset = parseInt(searchParams.get('offset') || '0');
 
     // Build where clause
@@ -49,7 +48,7 @@ export async function GET(request: NextRequest) {
         { officialTitle: { contains: query, mode: 'insensitive' } },
         { briefSummary: { contains: query, mode: 'insensitive' } },
         { conditions: { has: query } },
-        { keywords: { has: query } }
+        { keywords: { has: query } },
       ];
     }
 
@@ -77,10 +76,7 @@ export async function GET(request: NextRequest) {
     const [trials, totalCount] = await Promise.all([
       prisma.clinicalTrial.findMany({
         where,
-        orderBy: [
-          { relevanceScore: 'desc' },
-          { startDate: 'desc' }
-        ],
+        orderBy: [{ relevanceScore: 'desc' }, { startDate: 'desc' }],
         take: limit,
         skip: offset,
         select: {
@@ -104,10 +100,10 @@ export async function GET(request: NextRequest) {
           organization: true,
           leadSponsor: true,
           relevanceScore: true,
-          updatedAt: true
-        }
+          updatedAt: true,
+        },
       }),
-      prisma.clinicalTrial.count({ where })
+      prisma.clinicalTrial.count({ where }),
     ]);
 
     return NextResponse.json({
@@ -117,23 +113,22 @@ export async function GET(request: NextRequest) {
         total: totalCount,
         limit,
         offset,
-        hasMore: offset + limit < totalCount
+        hasMore: offset + limit < totalCount,
       },
       query: {
         q: query || undefined,
         status: status || undefined,
         phase: phase || undefined,
         minEnrollment: minEnrollment || undefined,
-        minRelevance: minRelevance || undefined
-      }
+        minRelevance: minRelevance || undefined,
+      },
     });
-
   } catch (error) {
     console.error('Trial search error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 }
     );

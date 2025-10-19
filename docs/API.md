@@ -11,6 +11,7 @@ Authorization: Bearer sk_live_your_api_key_here
 ```
 
 Get an API key:
+
 ```bash
 npm run generate-key "Your Integration Name"
 ```
@@ -28,6 +29,7 @@ Test authentication and API connectivity.
 **Scopes Required:** Any valid API key
 
 **Response:**
+
 ```json
 {
   "message": "Authentication successful!",
@@ -41,6 +43,7 @@ Test authentication and API connectivity.
 ```
 
 **Example:**
+
 ```bash
 curl -H "Authorization: Bearer sk_live_..." \
   http://localhost:3000/api/v1/test
@@ -57,6 +60,7 @@ Send a chat message and get AI response.
 **Scopes Required:** `chat:write`
 
 **Request Body:**
+
 ```json
 {
   "message": "What is a mammogram?",
@@ -66,6 +70,7 @@ Send a chat message and get AI response.
 ```
 
 **Response:**
+
 ```json
 {
   "sessionId": "session_p_abc123_1234567890",
@@ -75,6 +80,7 @@ Send a chat message and get AI response.
 ```
 
 **Example:**
+
 ```bash
 curl -X POST http://localhost:3000/api/v1/chat \
   -H "Authorization: Bearer sk_live_..." \
@@ -86,6 +92,7 @@ curl -X POST http://localhost:3000/api/v1/chat \
 ```
 
 **Errors:**
+
 - `400` - Missing required fields
 - `401` - Invalid or missing API key
 - `403` - Insufficient permissions (missing `chat:write` scope)
@@ -102,6 +109,7 @@ Create a pseudonym mapping for a patient.
 **Scopes Required:** `identity:map`
 
 **Request Body:**
+
 ```json
 {
   "patientId": "MRN-12345",
@@ -110,6 +118,7 @@ Create a pseudonym mapping for a patient.
 ```
 
 **Response:**
+
 ```json
 {
   "pseudonym": "p_a1b2c3d4e5f6789012345678901234",
@@ -119,6 +128,7 @@ Create a pseudonym mapping for a patient.
 ```
 
 **Example:**
+
 ```bash
 curl -X POST http://localhost:3000/api/v1/internal/map-identity \
   -H "Authorization: Bearer sk_live_..." \
@@ -130,6 +140,7 @@ curl -X POST http://localhost:3000/api/v1/internal/map-identity \
 ```
 
 **Security Notes:**
+
 - Patient ID is encrypted before storage
 - Pseudonym is deterministic (same ID → same pseudonym)
 - All operations are audit logged with `phiAccessed: true`
@@ -147,6 +158,7 @@ Resolve a pseudonym back to the real patient ID.
 **Scopes Required:** `identity:resolve`
 
 **Request Body:**
+
 ```json
 {
   "pseudonym": "p_a1b2c3d4e5f6789012345678901234"
@@ -154,6 +166,7 @@ Resolve a pseudonym back to the real patient ID.
 ```
 
 **Response:**
+
 ```json
 {
   "pseudonym": "p_a1b2c3d4e5f6789012345678901234",
@@ -162,6 +175,7 @@ Resolve a pseudonym back to the real patient ID.
 ```
 
 **Example:**
+
 ```bash
 curl -X POST http://localhost:3000/api/v1/internal/resolve-identity \
   -H "Authorization: Bearer sk_internal_..." \
@@ -172,6 +186,7 @@ curl -X POST http://localhost:3000/api/v1/internal/resolve-identity \
 ```
 
 **Security Notes:**
+
 - Only resolves pseudonyms from same organization
 - Every resolution is audit logged with IP and API key
 - Rate limited aggressively
@@ -182,15 +197,18 @@ curl -X POST http://localhost:3000/api/v1/internal/resolve-identity \
 ## API Scopes
 
 ### Public Scopes
+
 - `chat:read` - Read chat history
 - `chat:write` - Send chat messages
 - `trials:read` - Search clinical trials
 
 ### Internal Scopes
+
 - `identity:map` - Create pseudonym mappings
 - `identity:resolve` - Resolve pseudonym to real patient ID
 
 ### Admin Scopes
+
 - `admin:keys` - Manage API keys
 - `admin:usage` - View usage statistics
 - `admin:*` - All admin operations
@@ -202,6 +220,7 @@ curl -X POST http://localhost:3000/api/v1/internal/resolve-identity \
 Rate limits are per API key, configurable when generating the key (default: 1000 requests/hour).
 
 **Response when rate limited:**
+
 ```json
 {
   "error": "Rate limit exceeded",
@@ -212,6 +231,7 @@ Rate limits are per API key, configurable when generating the key (default: 1000
 **Status Code:** `429 Too Many Requests`
 
 **Headers:**
+
 ```
 Retry-After: 3600
 ```
@@ -230,6 +250,7 @@ All errors follow this format:
 ```
 
 **Common Status Codes:**
+
 - `400` - Bad Request (invalid input)
 - `401` - Unauthorized (missing/invalid API key)
 - `403` - Forbidden (insufficient permissions)
@@ -281,6 +302,7 @@ npm run test:api
 ```
 
 Or use Postman:
+
 1. Import `postman/mammo-chat-collection.json`
 2. Set environment variable `API_KEY`
 3. Run collection

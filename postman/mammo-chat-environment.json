@@ -1,0 +1,30 @@
+{
+  "name": "Mammo.Chat - Local Development",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "api_key",
+      "value": "sk_live_your_default_api_key_here",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "api_key_mapping",
+      "value": "sk_live_your_mapping_key_here",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "api_key_resolve",
+      "value": "sk_live_your_resolve_key_here",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

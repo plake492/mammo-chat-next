@@ -1,7 +1,8 @@
 # Testing
 
 ## Structure
-````
+
+```
 __tests__/
   ├── unit/              # Unit tests for isolated functions
   ├── integration/       # Integration tests for full flows
@@ -54,3 +55,4 @@ Tests run automatically on:
 Every commit (GitHub Actions)
 Before deployment
 Scheduled daily runs
+```

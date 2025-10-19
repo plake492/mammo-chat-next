@@ -26,9 +26,9 @@ export class ClinicalTrialsClient {
       const response = await fetch(url, {
         method: 'GET',
         headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'Mammo.Chat/1.0 (HIPAA-compliant breast cancer navigation)'
-        }
+          Accept: 'application/json',
+          'User-Agent': 'Mammo.Chat/1.0 (HIPAA-compliant breast cancer navigation)',
+        },
       });
 
       if (!response.ok) {
@@ -53,7 +53,7 @@ export class ClinicalTrialsClient {
     while (hasMore) {
       const response = await this.fetchTrials({
         ...params,
-        pageToken
+        pageToken,
       });
 
       yield response;
@@ -66,8 +66,12 @@ export class ClinicalTrialsClient {
   /**
    * Fetch breast cancer trials updated since a specific date
    */
-  async fetchBreastCancerTrialsSince(since: Date, status?: string[]): Promise<ClinicalTrialsResponse> {
-    const sinceStr = since.toISOString().split('T')[0]; // YYYY-MM-DD format
+  async fetchBreastCancerTrialsSince(
+    _since: Date,
+    status?: string[]
+  ): Promise<ClinicalTrialsResponse> {
+    // Note: ClinicalTrials.gov API doesn't have a direct "updated since" filter
+    // The since parameter is currently unused but kept for future API updates
 
     const params: TrialsQueryParams = {
       'query.cond': 'breast cancer',
@@ -90,7 +94,7 @@ export class ClinicalTrialsClient {
   async fetchTrialsByIds(nctIds: string[]): Promise<ClinicalTrialsResponse> {
     const params: TrialsQueryParams = {
       'filter.ids': nctIds.join(','),
-      pageSize: Math.min(nctIds.length, 1000)
+      pageSize: Math.min(nctIds.length, 1000),
     };
 
     return this.fetchTrials(params);

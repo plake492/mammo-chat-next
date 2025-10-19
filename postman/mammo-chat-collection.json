@@ -1,0 +1,1006 @@
+{
+  "info": {
+    "name": "Mammo.Chat API",
+    "description": "Complete API collection for testing Mammo.Chat endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12345"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "sk_live_your_api_key_here",
+      "type": "string"
+    },
+    {
+      "key": "api_key_mapping",
+      "value": "sk_live_your_mapping_key_here",
+      "type": "string"
+    },
+    {
+      "key": "api_key_resolve",
+      "value": "sk_live_your_resolve_key_here",
+      "type": "string"
+    },
+    {
+      "key": "pseudonym",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Authentication",
+      "item": [
+        {
+          "name": "Health Check (No Auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has error message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Test endpoint without authentication - should fail with 401"
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check (With Auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('apiKey');",
+                  "});",
+                  "",
+                  "pm.test(\"API key has correct structure\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.apiKey).to.have.property('name');",
+                  "    pm.expect(jsonData.apiKey).to.have.property('scopes');",
+                  "    pm.expect(jsonData.apiKey).to.have.property('rateLimit');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Test endpoint with valid authentication - should succeed"
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check (Invalid Key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message indicates invalid key\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.include('Invalid');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "sk_live_invalid_key_12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Test with invalid API key - should fail with 401"
+          },
+          "response": []
+        }
+      ],
+      "description": "Basic health check and authentication testing"
+    },
+    {
+      "name": "Identity Management",
+      "item": [
+        {
+          "name": "Create Patient Mapping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has pseudonym\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('pseudonym');",
+                  "    pm.expect(jsonData.pseudonym).to.match(/^p_[a-f0-9]{32}$/);",
+                  "});",
+                  "",
+                  "// Save pseudonym for other requests",
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"pseudonym\", jsonData.pseudonym);",
+                  "",
+                  "console.log(\"Saved pseudonym: \" + jsonData.pseudonym);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_mapping}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"MRN-TEST-{{$randomInt}}\",\n  \"organizationId\": \"org_test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/map-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "map-identity"]
+            },
+            "description": "Create a pseudonym mapping for a patient ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Mapping (Duplicate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates existing mapping\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.existing).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_mapping}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"MRN-TEST-12345\",\n  \"organizationId\": \"org_test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/map-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "map-identity"]
+            },
+            "description": "Try to create same mapping twice - should return existing"
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve Identity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has patient ID\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('patientId');",
+                  "    pm.expect(jsonData).to.have.property('pseudonym');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Ensure we have a pseudonym to resolve",
+                  "if (!pm.collectionVariables.get(\"pseudonym\")) {",
+                  "    console.error(\"No pseudonym set! Run 'Create Patient Mapping' first\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_resolve}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pseudonym\": \"{{pseudonym}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/resolve-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "resolve-identity"]
+            },
+            "description": "Resolve a pseudonym back to real patient ID (RESTRICTED)"
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve Identity (Invalid Pseudonym)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_resolve}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pseudonym\": \"p_invalid_pseudonym_format\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/resolve-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "resolve-identity"]
+            },
+            "description": "Try to resolve invalid pseudonym - should fail"
+          },
+          "response": []
+        }
+      ],
+      "description": "Patient identity mapping and resolution endpoints"
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Send First Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has session ID and message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('sessionId');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test(\"Is new session\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.isNewSession).to.be.true;",
+                  "});",
+                  "",
+                  "// Save session ID for follow-up messages",
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"session_id\", jsonData.sessionId);",
+                  "",
+                  "console.log(\"Saved session ID: \" + jsonData.sessionId);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Ensure we have a pseudonym",
+                  "if (!pm.collectionVariables.get(\"pseudonym\")) {",
+                  "    console.error(\"No pseudonym set! Run 'Create Patient Mapping' first\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is a mammogram?\",\n  \"patientPseudonym\": \"{{pseudonym}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            },
+            "description": "Send first chat message, creates new session"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Follow-up Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Same session ID returned\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.sessionId).to.equal(pm.collectionVariables.get(\"session_id\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Not a new session\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.isNewSession).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"session_id\")) {",
+                  "    console.error(\"No session ID! Run 'Send First Message' first\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"When should I get screened?\",\n  \"patientPseudonym\": \"{{pseudonym}}\",\n  \"sessionId\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            },
+            "description": "Continue conversation in existing session"
+          },
+          "response": []
+        },
+        {
+          "name": "Chat Without Pseudonym",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error indicates missing pseudonym\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is a mammogram?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            },
+            "description": "Try to chat without patient pseudonym - should fail"
+          },
+          "response": []
+        },
+        {
+          "name": "Chat With Invalid Pseudonym",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is a mammogram?\",\n  \"patientPseudonym\": \"invalid_format\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            },
+            "description": "Try to chat with invalid pseudonym format - should fail"
+          },
+          "response": []
+        }
+      ],
+      "description": "Chat functionality endpoints"
+    },
+    {
+      "name": "Security & Edge Cases",
+      "item": [
+        {
+          "name": "Missing Authorization Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Request without Authorization header"
+          },
+          "response": []
+        },
+        {
+          "name": "Malformed Authorization Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "NotBearer sk_live_test",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Authorization header without 'Bearer' prefix"
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong Key Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "wrong_format_key_12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "API key that doesn't start with sk_"
+          },
+          "response": []
+        },
+        {
+          "name": "Rate Limit Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This test would need many rapid requests",
+                  "// Just checking the endpoint responds for now",
+                  "pm.test(\"Endpoint responds\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 429]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "test"]
+            },
+            "description": "Test for rate limiting (would need multiple rapid requests)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Security testing and edge cases"
+    },
+    {
+      "name": "Complete Flow Test",
+      "item": [
+        {
+          "name": "1. Create Patient Mapping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Mapping created\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"flow_pseudonym\", jsonData.pseudonym);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_mapping}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"MRN-FLOW-{{$timestamp}}\",\n  \"organizationId\": \"org_test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/map-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "map-identity"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Start Chat Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Chat session started\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"flow_session_id\", jsonData.sessionId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is a mammogram?\",\n  \"patientPseudonym\": \"{{flow_pseudonym}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Continue Conversation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Follow-up message sent\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"When should I get screened?\",\n  \"patientPseudonym\": \"{{flow_pseudonym}}\",\n  \"sessionId\": \"{{flow_session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Resolve Identity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Identity resolved\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.patientId).to.include('MRN-FLOW-');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key_resolve}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pseudonym\": \"{{flow_pseudonym}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/internal/resolve-identity",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "internal", "resolve-identity"]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Complete end-to-end flow: Create mapping → Chat → Resolve identity"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global pre-request script",
+          "console.log('Request to: ' + pm.request.url);",
+          "console.log('Using API key: ' + pm.request.auth.bearer[0].value.substring(0, 20) + '...');"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script",
+          "pm.test(\"Response time is acceptable\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "// Log response for debugging",
+          "if (pm.response.code >= 400) {",
+          "    console.log('Error response:', pm.response.json());",
+          "}"
+        ]
+      }
+    }
+  ]
+}

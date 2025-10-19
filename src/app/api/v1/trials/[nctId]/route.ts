@@ -5,7 +5,9 @@
  * Returns full details for a specific trial
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -17,25 +19,25 @@ export async function GET(
   try {
     const { nctId } = await params;
 
-    if (!nctId || !nctId.startsWith('NCT')) {
+    if (!nctId?.startsWith('NCT')) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Invalid NCT ID format'
+          error: 'Invalid NCT ID format',
         },
         { status: 400 }
       );
     }
 
     const trial = await prisma.clinicalTrial.findUnique({
-      where: { nctId }
+      where: { nctId },
     });
 
     if (!trial) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Trial not found'
+          error: 'Trial not found',
         },
         { status: 404 }
       );
@@ -43,15 +45,14 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: trial
+      data: trial,
     });
-
   } catch (error) {
     console.error('Trial fetch error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 }
     );

@@ -43,6 +43,7 @@ npm run prisma:migrate
 ```
 
 This creates all tables:
+
 - `clinical_trials` - Trial data
 - `ingestion_logs` - Ingestion history
 - `api_keys` - API authentication
@@ -58,6 +59,7 @@ npm run ingest-trials -- --full
 ```
 
 This will:
+
 - Fetch all recruiting breast cancer trials from ClinicalTrials.gov
 - Process and store them with relevance scores
 - Take 20-30 minutes depending on API speed
@@ -172,6 +174,7 @@ npm run prisma:studio
 ```
 
 Navigate to `ingestion_logs` table to see:
+
 - Ingestion status (SUCCESS/FAILURE)
 - Trials processed
 - Error messages
@@ -227,6 +230,7 @@ Normal! The ClinicalTrials.gov API limits to 50 req/min. The system automaticall
 ### "No trials ingested"
 
 Check:
+
 1. Internet connection
 2. ClinicalTrials.gov API status
 3. Trial filtering (only breast cancer trials)
@@ -270,6 +274,7 @@ npm run prisma:generate
 ## Support
 
 For issues or questions:
+
 1. Check logs: `npm run prisma:studio`
 2. Review documentation in `docs/`
 3. Check GitHub issues

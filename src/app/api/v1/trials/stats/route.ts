@@ -6,6 +6,7 @@
  */
 
 import { NextResponse } from 'next/server';
+
 import { trialIngestionService } from '@/lib/clinicalTrials/ingestion';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export async function GET() {
         totalTrials: stats.totalTrials,
         byStatus: stats.trialsByStatus.map(({ overallStatus, _count }) => ({
           status: overallStatus,
-          count: _count
+          count: _count,
         })),
         recentIngestions: stats.recentLogs.map(log => ({
           id: log.id,
@@ -29,17 +30,16 @@ export async function GET() {
           trialsNew: log.trialsNew,
           trialsUpdated: log.trialsUpdated,
           startedAt: log.startedAt,
-          completedAt: log.completedAt
-        }))
-      }
+          completedAt: log.completedAt,
+        })),
+      },
     });
-
   } catch (error) {
     console.error('Stats fetch error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 }
     );

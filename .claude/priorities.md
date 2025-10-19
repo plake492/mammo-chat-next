@@ -5,20 +5,24 @@ Last Updated: 2025-10-18
 ## Week 1 (Current)
 
 ### Priority 2: API Key Authentication
+
 **Status:** 🟡 In Progress (Day 2)  
 **Target:** End of Day 3
 
 #### Completed
+
 - [x] Prisma schema created
 - [x] Database migrations run
 - [x] Project structure set up
 
 #### In Progress
+
 - [ ] API key generation script
 - [ ] Authentication middleware
 - [ ] Test endpoint
 
 #### Next
+
 - [ ] Scope-based authorization
 - [ ] Rate limiting
 - [ ] Usage analytics
@@ -26,10 +30,12 @@ Last Updated: 2025-10-18
 ---
 
 ### Priority 3: Pseudonymization System
+
 **Status:** 🔴 Not Started  
 **Target:** Day 4
 
 #### Tasks
+
 - [ ] PseudonymizationService implementation
 - [ ] Identity mapping endpoint
 - [ ] Identity resolution endpoint
@@ -39,10 +45,12 @@ Last Updated: 2025-10-18
 ---
 
 ### Priority 1: Clinical Trials Ingestion
+
 **Status:** 🔴 Not Started  
 **Target:** Week 3
 
 #### Tasks
+
 - [ ] ClinicalTrials.gov API client
 - [ ] Data transformation
 - [ ] Vector embeddings

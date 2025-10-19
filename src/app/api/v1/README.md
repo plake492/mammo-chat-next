@@ -30,17 +30,17 @@ export async function POST(request: NextRequest) {
   // 1. Authenticate
   const authResult = await apiAuthMiddleware(request);
   if (authResult) return authResult;
-  
+
   // 2. Check scopes
   const scopeResult = await requireScopes(request, ['required:scope']);
   if (scopeResult) return scopeResult;
-  
+
   // 3. Parse and validate input
   const body = await request.json();
-  
+
   // 4. Business logic
   // ...
-  
+
   // 5. Return response
   return NextResponse.json({ data });
 }
